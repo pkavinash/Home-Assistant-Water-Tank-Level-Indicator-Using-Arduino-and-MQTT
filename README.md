@@ -3,7 +3,7 @@
 I have been using this project to measure sump (under ground) water tank water level with NodeMCU and ultrasonic sensor, implemented using Arduino, MQTT and Home Assistant.  
 
 ## Features
-1) Calculates how many liters of water available in tank (Here we used rectangular tank)
+1) Calculates how many liters of water available in tank (rectangular by default; vertical and horizontal cylindrical tanks are also supported — see **Tank shape** below)
 2) Calculates Percentage of water in tank
 3) Calculates distance of water level in cm
 4) Calculates distance of water level in feet
@@ -88,6 +88,22 @@ mqtt:
  - Download this repo and copy the files in to your sketches directory. Open the sketch in Arduino IDE.
  - Go to the <code>settings.h</code> tab. This is where all the customisable settings are. You should be able to change almost everything from there before compiling.
  - Go to the <code>secret.h</code> tab. Here you change Wifi settings, server settings and few other parameters as per your project requirement.
+
+### Tank shape
+By default the liters calculation assumes a **rectangular** tank (`length x width x fill height`).
+Cylindrical tanks are supported via `TANK_SHAPE` in <code>settings.h</code>:
+
+| `TANK_SHAPE` | Shape | Formula |
+| --- | --- | --- |
+| `0` (default) | Rectangular | `length x width x fill height` |
+| `1` | Vertical cylinder (stands upright) | `pi x radius² x fill height` |
+| `2` | Horizontal cylinder (lies on its side) | `circular-segment area x length` |
+
+For a cylindrical tank also set:
+ - `WATER_TANK_RADIUS_IN_CM` — the tank radius in cm.
+ - `WATER_TANK_HEIGHT_IN_CM` — usable water depth (for a horizontal cylinder this is the diameter `2 x radius`, minus the sensor margins).
+ - `WATER_TANK_LENGTH_IN_CM` — the cylinder length (horizontal cylinder only).
+ - `FULLTANK` — the full capacity in liters (vertical: `pi x r² x height / 1000`, horizontal: `pi x r² x length / 1000`), so the percentage stays correct.
  
 ## Screenshot
 <img src="/Images/1.png" width="" height="" style="max-width:100%;"></br>

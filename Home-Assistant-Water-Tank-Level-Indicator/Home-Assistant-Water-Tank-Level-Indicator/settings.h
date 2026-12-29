@@ -39,6 +39,24 @@ int BUILD_NUMBER = 0;                         // Build number is something like 
 #define WATER_TANK_HEIGHT_IN_CM 274           // 274cm is after reducing 20cm + 5.08cm +10cm height from original tank height to work sensor
 
 /***************************************************
+ *        Tank Shape (see issue #1)
+ **************************************************/
+// Select the tank shape so the liters calculation uses the right formula:
+//   0 = rectangular (default): length x width x fill height
+//   1 = vertical cylinder (stands upright, circular base): pi * radius^2 * fill height
+//   2 = horizontal cylinder (lies on its side): circular-segment area x length
+#define TANK_SHAPE 0
+
+// Radius in cm, used only when TANK_SHAPE is 1 or 2.
+//  - Vertical cylinder: set WATER_TANK_HEIGHT_IN_CM to the usable water depth.
+//  - Horizontal cylinder: the diameter is 2 x radius, so set WATER_TANK_HEIGHT_IN_CM
+//    to (2 x radius) minus the sensor margins, and WATER_TANK_LENGTH_IN_CM to the
+//    cylinder length.
+// Remember to also set FULLTANK above to the full capacity of your cylinder in liters
+// (vertical: pi*r^2*height/1000, horizontal: pi*r^2*length/1000).
+#define WATER_TANK_RADIUS_IN_CM 100
+
+/***************************************************
  * 
  *        Server Settings
  **************************************************/
