@@ -63,6 +63,28 @@ void loop() {
   }
 }
 
+// Calculate the filled volume in liters for the configured tank shape
+// (TANK_SHAPE in settings.h). fillHeightCm is the water depth from the tank bottom.
+int computeVolumeLiters(float fillHeightCm) {
+  float liters;
+#if TANK_SHAPE == 1
+  // Vertical cylinder: constant circular cross-section (pi * r^2 * height).
+  liters = (PI * WATER_TANK_RADIUS_IN_CM * WATER_TANK_RADIUS_IN_CM * fillHeightCm) / 1000.0;
+#elif TANK_SHAPE == 2
+  // Horizontal cylinder: area of the circular segment times the cylinder length.
+  float r = WATER_TANK_RADIUS_IN_CM;
+  float h = fillHeightCm;
+  if (h < 0) h = 0;
+  if (h > 2 * r) h = 2 * r;
+  float segmentArea = (r * r * acos((r - h) / r)) - ((r - h) * sqrt(2 * r * h - h * h));
+  liters = (segmentArea * WATER_TANK_LENGTH_IN_CM) / 1000.0;
+#else
+  // Rectangular (default): length * width * fill height.
+  liters = (WATER_TANK_LENGTH_IN_CM * fillHeightCm * WATER_TANK_WIDTH_IN_CM) / 1000.0;
+#endif
+  return (int)liters;
+}
+
 void MeasureCm() {  
   digitalWrite(TRIGPIN, LOW);                                             //  The following trigPin/echoPin cycle is used to determine the
   delayMicroseconds(2);                                                   // distance of the nearest object by bouncing soundwaves off of it.
@@ -100,7 +122,7 @@ void MeasureCm() {
 
   {
     if (distance >= MINIMUMRANGE && distance <= WATER_TANK_HEIGHT_IN_CM) {                    // here we are finding tank volume
-      volume = ((WATER_TANK_LENGTH_IN_CM * waterFillLevel * WATER_TANK_WIDTH_IN_CM) / 1000);  // Filled Volume = Length * Width * Fill Height (Liquid Height) and divide by 1000 because we are passing vlaues in cm so to convert to liters we need to divide
+      volume = computeVolumeLiters(waterFillLevel);  // Filled volume in liters for the configured tank shape (see TANK_SHAPE in settings.h)
       percent = ((float) volume / FULLTANK) * 100;
     }
 
